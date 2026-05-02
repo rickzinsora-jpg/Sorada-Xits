@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>SORADA_XITS</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: black;
+    color: white;
+    overflow: hidden;
+}
+
+canvas {
+    position: fixed;
+    z-index: -1;
+}
+
+#loading {
+    display: none;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+#login {
+    display: flex;
+    height: 100vh;
+    justify-content: center;
+    align-items: center;
+}
+
+.box {
+    border: 2px solid red;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 20px red;
+    text-align: center;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    background: transparent;
+    border: 2px solid red;
+    color: white;
+}
+
+button {
+    background: red;
+    border: none;
+    padding: 10px;
+    width: 100%;
+    color: white;
+    cursor: pointer;
+}
+
+#painel {
+    display: none;
+}
+
+.sidebar {
+    width: 200px;
+    height: 100vh;
+    background: #111;
+    position: fixed;
+}
+
+.sidebar h2 {
+    color: red;
+    text-align: center;
+}
+
+.sidebar button {
+    width: 100%;
+    padding: 15px;
+    background: none;
+    border: none;
+    color: white;
+    cursor: pointer;
+}
+
+.sidebar button:hover {
+    background: red;
+}
+
+.content {
+    margin-left: 200px;
+    padding: 20px;
+}
+
+.titulo {
+    color: red;
+}
+
+.texto {
+    color: #ff4d4d;
+}
+
+.card {
+    border: 1px solid red;
+    padding: 20px;
+    margin: 10px 0;
+    box-shadow: 0 0 10px red;
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="matrix"></canvas>
+
+<div id="loading">
+    <h1 class="titulo">Carregando Sistema...</h1>
+</div>
+
+<div id="login">
+    <div class="box">
+        <h1>SORADA_XITS</h1>
+        <input id="user" placeholder="USUÁRIO">
+        <input id="pass" type="password" placeholder="SENHA">
+        <button onclick="entrar()">ACESSAR</button>
+    </div>
+</div>
+
+<div id="painel">
+
+    <div class="sidebar">
+        <h2>MENU</h2>
+        <button onclick="trocar('home')">Home</button>
+        <button onclick="trocar('config')">Config</button>
+        <button onclick="trocar('injetar')">Injetar</button>
+        <button onclick="sair()">Sair</button>
+    </div>
+
+    <div class="content" id="conteudo"></div>
+
+</div>
+
+<script>
+
+// LOGIN
+function entrar() {
+    let u = document.getElementById("user").value;
+    let p = document.getElementById("pass").value;
+
+    if(u === "admin" && p === "123") {
+        document.getElementById("login").style.display = "none";
+        document.getElementById("loading").style.display = "flex";
+
+        setTimeout(() => {
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("painel").style.display = "block";
+            trocar("home");
+        }, 1500);
+    } else {
+        alert("Login inválido!");
+    }
+}
+
+// TROCAR PÁGINA (NÃO ALTERADO)
+function trocar(p) {
+
+    let conteudo = document.getElementById("conteudo");
+
+    if(p === "home") {
+        conteudo.innerHTML = `
+        <h1 class="titulo">Home</h1>
+        <div class="card">Status: Online</div>
+        <div class="card">Usuários: 1</div>
+        <div class="card">Sistema: Ativo</div>
+        `;
+    }
+
+    if(p === "config") {
+        conteudo.innerHTML = `
+        <h1 class="titulo">Config</h1>
+
+        <p class="texto">Módulo de Mira</p>
+        <button onclick="toggle(this)">Ativar</button>
+
+        <p class="texto" style="margin-top:20px;">Foco Avançado</p>
+        <button onclick="toggle(this)">Ativar</button>
+
+        <p class="texto" style="margin-top:20px;">Modo Precisão</p>
+        <button onclick="toggle(this)">Ativar</button>
+
+        <p class="texto" style="margin-top:20px;">Área de Foco</p>
+        <select>
+            <option>Cabeça</option>
+            <option>Pescoço</option>
+            <option>Torax</option>
+            <option>Cabeça Debaixo</option>
+        </select>
+
+        <br><br>
+
+        <button onclick="gerarSensi()">Gerar Sensi</button>
+
+        <p id="sensi" class="texto" style="margin-top:20px;"></p>
+        `;
+    }
+
+    // 🔧 SOMENTE ESTA PARTE FOI ADICIONADA/ALTERADA
+    if(p === "injetar") {
+        conteudo.innerHTML = `
+        <h1 class="titulo">Injetar</h1>
+        <div class="card">Sistema de Aplicação Visual</div>
+
+        <button onclick="aplicarPainel()">Aplicar Painel</button>
+
+        <p id="statusInjetar" class="texto" style="margin-top:20px;"></p>
+        `;
+    }
+}
+
+// BOTÃO TOGGLE (NÃO ALTERADO)
+function toggle(btn) {
+    if(btn.innerText === "Ativar") {
+        btn.innerText = "Desativar";
+        btn.style.background = "green";
+        mostrarMsg();
+    } else {
+        btn.innerText = "Ativar";
+        btn.style.background = "red";
+    }
+}
+
+// MENSAGEM (NÃO ALTERADO)
+function mostrarMsg() {
+    let msg = document.createElement("div");
+    msg.innerText = "Injetado Com Sucesso";
+    msg.style.position = "fixed";
+    msg.style.top = "20px";
+    msg.style.right = "20px";
+    msg.style.background = "red";
+    msg.style.padding = "10px";
+    msg.style.boxShadow = "0 0 10px red";
+    msg.style.borderRadius = "10px";
+
+    document.body.appendChild(msg);
+
+    setTimeout(() => msg.remove(), 1500);
+}
+
+// SENSI (NÃO ALTERADO)
+function gerarSensi() {
+    document.getElementById("sensi").innerText =
+`Geral: 100
+Ponto Vermelho: 99
+2x: 99
+4x: 99
+
+OBRIGATÓRIO USAR A SENSI ACIMA`;
+}
+
+// 🔧 FUNÇÃO NOVA DO INJETAR
+function aplicarPainel() {
+    let status = document.getElementById("statusInjetar");
+
+    status.innerHTML = `
+        <h2 style="color:red;">Aplicando painel</h2>
+        <p style="font-size:12px; opacity:0.7;">com.dts.freefire</p>
+    `;
+
+    setTimeout(() => {
+        status.innerHTML = `
+            <h2 style="color:lime;">Aplicado Com Sucesso</h2>
+            <p>Se Divirta</p>
+        `;
+    }, 3000);
+}
+
+// SAIR
+function sair() {
+    location.reload();
+}
+
+// MATRIX (NÃO ALTERADO)
+let c = document.getElementById("matrix");
+let ctx = c.getContext("2d");
+
+c.width = window.innerWidth;
+c.height = window.innerHeight;
+
+let letras = "0123456789".split("");
+let drops = [];
+
+for(let i = 0; i < c.width/14; i++) drops[i] = 1;
+
+function draw() {
+    ctx.fillStyle = "rgba(0,0,0,0.05)";
+    ctx.fillRect(0,0,c.width,c.height);
+
+    ctx.fillStyle = "#ff3333";
+    ctx.font = "14px monospace";
+
+    for(let i=0;i<drops.length;i++){
+        let t = letras[Math.floor(Math.random()*letras.length)];
+        ctx.fillText(t,i*14,drops[i]*14);
+
+        if(drops[i]*14 > c.height && Math.random()>0.975) drops[i]=0;
+        drops[i]++;
+    }
+}
+
+setInterval(draw,33);
+
+</script>
+
+</body>
+          </html>
